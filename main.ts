@@ -21,6 +21,7 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const GAME_TITLE = 'TIDEGATE DUEL: THE NINTH LANTERN';
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -39,10 +40,12 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
+  const dossier = buildDossier(out, caps);
   writeFileSync(
     join(out, 'dossier.json'),
-    buildDossier(out, caps),
+    dossier,
   );
+  console.log(`${GAME_TITLE}: wrote dossier.json (${dossier.byteLength} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
